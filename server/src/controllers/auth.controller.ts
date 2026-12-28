@@ -47,7 +47,7 @@ const loginUser=asyncHandler(async (req,res)=>{
         process.env.JWT_SECRET!,
         { expiresIn: "7d" }
 )
-    req.log.info({ userId: user._id, email: user.email }, "User logged in")
+    req.log.info({ userId: user._id }, "User logged in")
     res.status(200).cookie("token",token,{
         httpOnly:true,
         secure:process.env.NODE_ENV==="production",
