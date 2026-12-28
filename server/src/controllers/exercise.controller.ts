@@ -13,9 +13,9 @@ const addExercise=asyncHandler(async(req,res)=>{
     if (!sets || !Array.isArray(sets) || sets.length === 0) {
     throw new ApiError(400, "sets are required")
 }
-    const workout=await Workout.findById(workoutId);
+    const workout=await Workout.findOne({_id:workoutId,userId:req.user._id});
     if(!workout){
-        throw new ApiError(400,"Workout doesnt exist or invalid id")
+        throw new ApiError(404,"Workout not found")
     }
     const exercise=await Exercise.create({
         workoutId:workoutId,
@@ -37,10 +37,11 @@ const getExercises=asyncHandler(async(req,res)=>{
         throw new ApiError(400,"Workout Id not Found");
 
     }
-    const exercise=await Exercise.find({workoutId});
-    if(!exercise){
-        throw new ApiError(400,"Invalid WorkoutId")
+    const workout=await Workout.findOne({_id:workoutId,userId:req.user._id});
+    if(!workout){
+        throw new ApiError(404,"Workout not found")
     }
+    const exercise=await Exercise.find({workoutId});
     req.log.info({ userId: req.user._id, workoutId: workoutId }, "Fetched exercises")
     res.status(200).json(new ApiResponse(200,exercise,"fetched succesfully"))
 })
